@@ -1,13 +1,18 @@
 package com.prince.weather;
 
-import com.google.gson.*;
-import org.apache.kafka.common.serialization.Serdes;
-import org.apache.kafka.streams.*;
-import org.apache.kafka.streams.kstream.KStream;
-import org.apache.kafka.streams.StreamsConfig;
-
 import java.time.Instant;
 import java.util.Properties;
+
+import org.apache.kafka.common.serialization.Serdes;
+import org.apache.kafka.streams.KafkaStreams;
+import org.apache.kafka.streams.StreamsBuilder;
+import org.apache.kafka.streams.StreamsConfig;
+import org.apache.kafka.streams.kstream.KStream;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 
 public class WeatherStreamsApp {
     private static final Gson gson = new Gson();
@@ -45,7 +50,7 @@ public class WeatherStreamsApp {
                     out.addProperty("heat_risk", !Double.isNaN(temp) && !Double.isNaN(rh) && (temp >= 32.0 && rh >= 60.0));
 
                     return gson.toJson(out);
-                } catch (Exception e) {
+                } catch (JsonSyntaxException | IllegalStateException | NullPointerException e) {
                     return "{\"error\":\"parse_failed\"}";
                 }
             });
